@@ -17,13 +17,11 @@ Free and open source, under the [MIT licence](LICENSE).
 
 Tested with After Effects 2027, on macOS.
 
-1. Download the zip from the [latest release](https://github.com/garethnunns/ae-marker-manager/releases/latest) and unzip it.
-2. Put `Marker Manager.jsx` in After Effects' `Scripts/ScriptUI Panels` folder:
-   - macOS: `/Applications/Adobe After Effects <version>/Scripts/ScriptUI Panels/`
-   - Windows: `C:\Program Files\Adobe\Adobe After Effects <version>\Support Files\Scripts\ScriptUI Panels\`
+1. Download it from the [Generative Noise store](https://store.generativenoise.com/tools/marker-manager) (or the [latest release](https://github.com/garethnunns/ae-marker-manager/releases/latest)) and unzip it.
+2. In After Effects, choose **File > Scripts > Install ScriptUI Panel…** and pick `Marker Manager.jsx`.
 3. Restart After Effects and open it from **Window > Marker Manager.jsx**. Dock it wherever suits.
 
-Step by step for a Mac and Windows, and how to update: [docs/install.md](docs/install.md), which is also `INSTALL.txt` in the zip.
+It goes in your own ScriptUI Panels folder, so it needs no password, and comes with your settings to a new version of After Effects. Updating, and installing it for everyone on a computer: [docs/install.md](docs/install.md), which is also `INSTALL.txt` in the zip.
 
 For importing from Reaper or exporting a CSV file, turn on **Settings > Scripting & Expressions > Allow Scripts to Write Files and Access Network**; the panel says so while it's off.
 

@@ -1,4 +1,4 @@
-1. Unzip the download and put `Marker Manager.jsx` in After Effects' `Scripts/ScriptUI Panels` folder (in its own folder in Applications on a Mac, or `Support Files` in Program Files on Windows).
+1. Unzip the download, and in After Effects choose **File > Scripts > Install ScriptUI Panel…** and pick `Marker Manager.jsx`.
 2. Restart After Effects and open **Window > Marker Manager.jsx**. Dock it wherever suits: narrow, its rows go one above another.
 3. Choose the markers at the top: **Source** (the selected layers' or the comp's) and **Region** (the work area, the whole comp, or before or after the playhead). Tick **List** to see them, highlighted if the next action affects them.
 4. **Move**, **Copy**, **Trigger**, **Import** and **Export** do the rest. Each change is one undo step.
