@@ -9,7 +9,7 @@
 
 An After Effects panel for working with lots of markers at once: move, copy, cut, paste and delete comp and layer markers in bulk, keep sets of them in memory banks, trigger animation from them, and import them from a CSV file or straight from Reaper.
 
-<img src="docs/screenshots/panel.png" alt="The Marker Manager panel in After Effects, on the Move tab, with the marker list highlighting the markers after the playhead" width="439">
+<img src="docs/screenshots/after-effects-marker-list.png" alt="The Marker Manager panel in After Effects, on the Move tab, with the marker list highlighting the markers after the playhead" width="439">
 
 Free and open source, under the [MIT licence](LICENSE).
 
@@ -42,7 +42,7 @@ In a narrow panel, rows that don't fit go one above another and the tabs become 
 
 ## The marker list
 
-<img src="docs/screenshots/narrow.png" alt="The panel docked narrow in After Effects, with the tabs as a menu and the list showing the selected layer's markers" width="230" align="right">
+<img src="docs/screenshots/docked-marker-panel.png" alt="The panel docked narrow in After Effects, with the tabs as a menu and the list showing the selected layer's markers" width="230" align="right">
 
 Tick **List** to show every marker on the layers (or comp) in use, in time order, with its label colour: the ones the next action affects are highlighted. With **Split markers**, only the end that moves is highlighted. A blue line shows where the playhead is, and clicking a marker moves the playhead to it.
 
@@ -75,7 +75,7 @@ Select keyframed properties in the timeline and press **Add trigger**: each prop
 
 For example, import a song's sections from Reaper, keyframe a flash once, and trigger it from the markers named Chorus: it plays at every chorus, and when the edit changes, importing again moves the markers and the flashes go with them. With **List** ticked, the markers it will play from are highlighted as you set it up.
 
-<img src="docs/screenshots/trigger.png" alt="The Trigger tab, set to play the selected After Effects keyframes from each comp marker named Chorus" width="440">
+<img src="docs/screenshots/trigger-animation-from-markers.png" alt="The Trigger tab, set to play the selected After Effects keyframes from each comp marker named Chorus" width="440">
 
 | Setting | What it does |
 | --- | --- |
@@ -127,7 +127,7 @@ Turn on Reaper's web interface once (**Preferences > Control/OSC/Web > Add > Web
 
 Before anything changes, a preview shows the markers where they'll land, with their colours, and what happens to the markers already there. From Reaper, it can also update the comp's start timecode to match the Reaper project's, and when markers fall after the end of the comp, it can fit the comp's length to them. **Import** does it all as one undo step.
 
-<img src="docs/screenshots/import.png" alt="The preview of importing Reaper markers into After Effects, listing each marker's time, colour and name" width="488">
+<img src="docs/screenshots/import-reaper-markers.png" alt="The preview of importing Reaper markers into After Effects, listing each marker's time, colour and name" width="488">
 
 Imported markers remember where they came from (a `sourceId` cue point parameter, such as Reaper's `M3` or `R2`), which is how importing again knows which to replace.
 

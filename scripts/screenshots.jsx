@@ -1,7 +1,8 @@
 // Sets After Effects up for each of the pictures in docs/screenshots, for
 // scripts/screenshots.mjs, which runs it once a step with $.global.MM_SHOT
 // naming the step (and $.global.MM_ROOT the repo's folder): 'setup', then 'panel', 'narrow', 'trigger', 'import' and 'about'
-// (each leaves a window for it to capture), then 'cleanup'.
+// (each leaves a window for it to capture; the last two open a dialog and
+// wait till it's closed), then 'cleanup'.
 //
 // Everything in the pictures is made up here, so nothing of this computer's
 // shows: a comp of a song's markers, and a stand-in for Reaper's answer.
@@ -125,6 +126,23 @@
 
     var steps = {
         setup: function () {
+            // A run that stopped before cleaning up: take its things away,
+            // and keep the settings it kept, not the pictures' it left.
+            if (G.__mmShotKept) {
+                closeWindow();
+                steps.removeComps();
+                G.__mmShotKept.made = {};
+                var before = G.__mmShotKept;
+                steps.fresh();
+                G.__mmShotKept.settings = before.settings;
+                G.__mmShotKept.item = before.item;
+                G.__mmShotKept.time = before.time;
+                return 'set up (after a run that stopped part way)';
+            }
+            steps.fresh();
+            return 'set up';
+        },
+        fresh: function () {
             var kept = {};
             for (var k in DEFAULTS) {
                 if (DEFAULTS.hasOwnProperty(k)) {
@@ -159,7 +177,6 @@
             opacity.setValueAtTime(0.2, 100);
             opacity.setValueAtTime(1, 0);
             G.__mmShotKept.made.edit = app.project.items.addComp('Edit', 1920, 1080, 1, 60, 25).id;
-            return 'set up';
         },
         panel: function () {
             setting('target', 'auto');
@@ -214,7 +231,8 @@
             G.__mmShotClick = control(w, function (c) {
                 return c.type === 'button' && c.text === 'Import from Reaper…';
             });
-            app.scheduleTask('$.global.__mmShotClick.notify()', 300, false);
+            // Opens the preview, and waits here till it's closed.
+            G.__mmShotClick.onClick();
             return 'import';
         },
         about: function () {
@@ -222,7 +240,7 @@
             G.__mmShotClick = control(w, function (c) {
                 return c.type === 'iconbutton' && !!c.onClick;
             });
-            app.scheduleTask('$.global.__mmShotClick.onClick()', 300, false);
+            G.__mmShotClick.onClick();
             return 'about';
         },
         removeComps: function () {
@@ -252,6 +270,7 @@
                     }
                 }
             }
+            G.__mmShotKept = null;
             return 'cleaned up';
         }
     };
