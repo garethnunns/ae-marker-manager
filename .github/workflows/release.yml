@@ -29,7 +29,9 @@ jobs:
           # Zipped, as GitHub turns the space in an attached file's name
           # into a dot, and After Effects shows the file's name in its
           # Window menu.
-          (cd dist && zip -q "Marker-Manager-$version.zip" "Marker Manager.jsx")
+          # INSTALL.txt beside it: docs/install.md, written to read as text.
+          cp docs/install.md dist/INSTALL.txt
+          (cd dist && zip -q "Marker-Manager-$version.zip" "Marker Manager.jsx" INSTALL.txt)
           gh release create "$GITHUB_REF_NAME" "dist/Marker-Manager-$version.zip" \
             --title "Marker Manager $version" \
             --notes-file "docs/release-notes/$version.md"

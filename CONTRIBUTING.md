@@ -26,7 +26,7 @@ npm run install:ae # copy the build into the newest After Effects' ScriptUI Pane
 
 ## Releasing
 
-Bump the version in `package.json`, add `docs/release-notes/<version>.md` (no title; `## New`, `## Improved` and `## Fixed`, each left out if empty, a line a change), take the pictures again with `npm run screenshots`, commit, and push a `v<version>` tag: the release workflow builds the panel, publishes it with its notes, and tells the [Generative Noise store](https://store.generativenoise.com/tools/marker-manager) to show it.
+Bump the version in `package.json`, add `docs/release-notes/<version>.md` (no title; `## New`, `## Improved` and `## Fixed`, each left out if empty, a line a change), take the pictures again with `npm run screenshots`, commit, and push a `v<version>` tag: the release workflow builds the panel, zips it with `docs/install.md` as `INSTALL.txt`, publishes it with its notes, and tells the [Generative Noise store](https://store.generativenoise.com/tools/marker-manager) to show it.
 
 ## Ground rules
 

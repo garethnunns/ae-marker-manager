@@ -23,6 +23,8 @@ Tested with After Effects 2027, on macOS.
    - Windows: `C:\Program Files\Adobe\Adobe After Effects <version>\Support Files\Scripts\ScriptUI Panels\`
 3. Restart After Effects and open it from **Window > Marker Manager.jsx**. Dock it wherever suits.
 
+Step by step for a Mac and Windows, and how to update: [docs/install.md](docs/install.md), which is also `INSTALL.txt` in the zip.
+
 For importing from Reaper or exporting a CSV file, turn on **Settings > Scripting & Expressions > Allow Scripts to Write Files and Access Network**; the panel says so while it's off.
 
 It can also be run once, without installing, from **File > Scripts > Run Script File…**, as a floating window.
