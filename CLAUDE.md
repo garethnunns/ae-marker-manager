@@ -5,6 +5,7 @@ An After Effects ScriptUI panel (ExtendScript) for working with markers in bulk,
 ## Rules
 
 - ExtendScript is ES3. Everything in `src/` must parse as ES3 (`npm run verify` checks): no `let`/`const`, arrow functions, `Array.prototype.forEach`/`map`/`indexOf`, `String.prototype.trim`, `JSON` or trailing commas. Use `MM.util` and `MM.serial` instead.
+- The version lives only in `package.json`: the build writes it into the panel as `MM.VERSION`, which the status line, About and anything else showing it use. Never write a version number in `src/`.
 - Keep the built script ASCII: write anything else as `\u....` escapes (the build refuses otherwise).
 - Logic goes in `src/core/` (no After Effects, unit-tested under Node in `tests/`); only reading and writing After Effects goes in `src/ae/`. A new core file goes in `scripts/files.mjs`, in order.
 - Every action that changes the project is one undo step (`undoable` in `src/ae/markers.jsx`), and works out all its changes before making any, so an error leaves things as they were.
