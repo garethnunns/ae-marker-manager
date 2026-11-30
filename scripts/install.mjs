@@ -1,37 +1,17 @@
-// Copies the built panel into After Effects' ScriptUI Panels folder, so it
-// shows in the Window menu after a restart. Goes in the newest After Effects
-// installed, or the one named: npm run install:ae -- "Adobe After Effects 2026".
-// That folder belongs to the system, so this may ask for your password.
-import { existsSync, readdirSync, copyFileSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
+// Copies the built panel into After Effects' ScriptUI Panels folder for this
+// user (see ae-folders.mjs), so it shows in the Window menu after a restart.
+// Goes in the newest After Effects, or the one named:
+//   npm run install:ae -- "Adobe After Effects 2027"   (or 2027, or 27.0)
+import { copyFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { OUT } from './files.mjs';
+import { userPanels, appCopies } from './ae-folders.mjs';
 
-const apps = process.platform === 'win32' ? 'C:\\Program Files\\Adobe' : '/Applications';
-const wanted = process.argv[2];
-const found = readdirSync(apps)
-  .filter((n) => /^Adobe After Effects/.test(n) && (!wanted || n === wanted))
-  .sort();
-if (found.length === 0) {
-  console.error(wanted ? `No ${wanted} in ${apps}.` : `No After Effects found in ${apps}.`);
-  process.exit(1);
-}
-// Released versions sort after (Beta); take the newest release.
-const app = found.filter((n) => !/Beta/.test(n)).pop() || found.pop();
-const panels = process.platform === 'win32'
-  ? join(apps, app, 'Support Files', 'Scripts', 'ScriptUI Panels')
-  : join(apps, app, 'Scripts', 'ScriptUI Panels');
-if (!existsSync(panels)) {
-  console.error(`${panels} doesn't exist.`);
-  process.exit(1);
-}
+const { version, panels } = userPanels(process.argv[2]);
 const dest = join(panels, 'Marker Manager.jsx');
-try {
-  copyFileSync(OUT, dest);
-} catch (e) {
-  if (process.platform === 'win32' || e.code !== 'EACCES') {
-    throw e;
-  }
-  execFileSync('sudo', ['cp', OUT, dest], { stdio: 'inherit' });
+copyFileSync(OUT, dest);
+console.log(`Installed in ${dest}.`);
+for (const old of appCopies(version, ['Marker Manager.jsx'])) {
+  console.log(`An older copy is in the application's folder, which would show twice in the Window menu. Delete it:\n  sudo rm "${old}"`);
 }
-console.log(`Installed in ${dest}. Restart ${app}, then open it from Window > Marker Manager.jsx.`);
+console.log(`Restart After Effects (${version}), then open it from Window > Marker Manager.jsx.`);

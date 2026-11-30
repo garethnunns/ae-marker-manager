@@ -13,7 +13,7 @@ The panel is one ExtendScript file, `dist/Marker Manager.jsx`, built from `src/`
 npm install
 npm run verify     # build dist/Marker Manager.jsx, check it's ES3, run the unit tests
 npm run test:ae    # run tests/ae/smoke.jsx in the After Effects that's open (macOS)
-npm run install:ae # copy the build into the newest After Effects' ScriptUI Panels
+npm run install:ae # copy the build into your ScriptUI Panels folder for the newest After Effects
 ```
 
 `npm run test:ae` adds a comp to the open project, tests every action on it, and deletes it again. It needs After Effects open, and leaves the project marked as changed.
@@ -22,7 +22,7 @@ npm run install:ae # copy the build into the newest After Effects' ScriptUI Pane
 
 `npm run screenshots` takes the pictures in `docs/screenshots` from After Effects (open, with a project it's fine to add two comps and a solid to for a moment): the panel, narrow, the Trigger tab, an import's preview, About, and `share.png` for when the store's page is shared. Everything in them is made up by `scripts/screenshots.jsx`, which puts the panel's settings back after. `npm run screenshots -- <folder>` takes them somewhere else, to look at a change.
 
-`npm run install:dev` puts a small loader in After Effects' ScriptUI Panels folder that runs the build here, so after a change only `npm run build` and the panel closed and opened again are needed.
+`npm run install:dev` puts a small loader in the same folder that runs the build here, so after a change only `npm run build` and the panel closed and opened again are needed. Both go in your own folder beside After Effects' preferences, as **Install ScriptUI Panel…** does, so neither needs a password; name a version to pick it (`npm run install:ae -- 2026`).
 
 ## Releasing
 

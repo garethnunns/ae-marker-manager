@@ -2,25 +2,18 @@
 
 Marker Manager is a panel for After Effects. It's one file, Marker Manager.jsx, the same on Mac and Windows. Tested with After Effects 2027, on macOS.
 
-## On a Mac
+Download the latest version from the Generative Noise store:
+https://store.generativenoise.com/tools/marker-manager
 
-1. Quit After Effects.
-2. In the Finder, go to Applications, then the Adobe After Effects folder for your version (for example Adobe After Effects 2027), then Scripts, then ScriptUI Panels:
+## Installing
 
-   /Applications/Adobe After Effects <version>/Scripts/ScriptUI Panels/
+The same on a Mac and on Windows:
 
-3. Copy Marker Manager.jsx into it. The Mac asks for your password, as the folder belongs to the system.
-4. Open After Effects, and choose Window > Marker Manager.jsx. Dock it wherever suits.
+1. Unzip the download.
+2. In After Effects, choose File > Scripts > Install ScriptUI Panel... and pick Marker Manager.jsx.
+3. Restart After Effects, and choose Window > Marker Manager.jsx. Dock it wherever suits.
 
-## On Windows
-
-1. Quit After Effects.
-2. In File Explorer, go to the ScriptUI Panels folder for your version of After Effects:
-
-   C:\Program Files\Adobe\Adobe After Effects <version>\Support Files\Scripts\ScriptUI Panels\
-
-3. Copy Marker Manager.jsx into it. Windows asks to continue as an administrator, as the folder belongs to the system.
-4. Open After Effects, and choose Window > Marker Manager.jsx. Dock it wherever suits.
+This puts it in your own ScriptUI Panels folder, so it needs no password, and After Effects brings it with your settings when you move to a new version.
 
 ## Importing from Reaper and exporting
 
@@ -33,7 +26,16 @@ The panel says so while it's off.
 
 ## Updating
 
-Copy the new Marker Manager.jsx over the old one, then restart After Effects. Your settings and memory banks are kept.
+Install the new Marker Manager.jsx the same way, which replaces the old one, then restart After Effects. Your settings and memory banks are kept.
+
+## Installing for everyone on the computer
+
+To have it for every user, copy Marker Manager.jsx into the ScriptUI Panels folder in After Effects' own folder instead. That asks for an administrator's password, and needs doing again for each new version.
+
+- Mac: /Applications/Adobe After Effects <version>/Scripts/ScriptUI Panels/
+- Windows: C:\Program Files\Adobe\Adobe After Effects <version>\Support Files\Scripts\ScriptUI Panels\
+
+Put it in one place or the other, not both, or it shows twice in the Window menu.
 
 ## Trying it without installing
 
