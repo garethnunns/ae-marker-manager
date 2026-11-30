@@ -1,0 +1,77 @@
+name: Bug report
+description: Something's not working, or markers ended up in the wrong place
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: This is public, so leave out anything private from your projects. Marker names and times can be made up, as long as they show the problem.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Click the logo beside the status line, or it's in the status line when the panel opens.
+      placeholder: 0.2.0
+    validations:
+      required: true
+  - type: input
+    id: after-effects
+    attributes:
+      label: After Effects version
+      description: Help > About After Effects.
+      placeholder: 2027 (27.0)
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: Computer
+      options:
+        - Mac (Apple Silicon)
+        - Mac (Intel)
+        - Windows
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where was it?
+      multiple: true
+      options:
+        - Which markers (Source, Region, Split markers, Protected regions)
+        - The marker list
+        - Move
+        - Copy
+        - Trigger
+        - Import from Reaper
+        - Import from a CSV file
+        - Export
+        - Laying out the panel (narrow, docked)
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What's wrong?
+      description: What happened - a message, markers that moved wrongly or not at all, something cut off in the panel.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can it be made to happen again?
+      description: The comp (frame rate, start timecode, length), its markers, the panel's settings and what you pressed. A screenshot of the panel helps.
+      placeholder: |
+        1. A 25 fps comp starting at 01:00:00:00, with comp markers at 01:00:10:00 and 01:00:20:00
+        2. Source Auto, Region Work area
+        3. Pressed ...
+  - type: textarea
+    id: file
+    attributes:
+      label: CSV file or Reaper markers
+      description: For an import, the first few lines of the file, or the markers in Reaper (name, time, colour) and its project start timecode.
+      render: csv

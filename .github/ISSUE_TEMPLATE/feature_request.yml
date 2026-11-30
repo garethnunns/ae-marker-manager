@@ -1,0 +1,36 @@
+name: Feature request
+description: Something it could do, or do better
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like it to do?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What's it for?
+      description: The job it would help with - the project, and what you'd do with the markers - rather than how it might work.
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: How do you manage now?
+      description: A workaround, another tool, or doing it by hand.
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where would you use it?
+      multiple: true
+      options:
+        - The marker list
+        - Move
+        - Copy
+        - Trigger
+        - Import from Reaper
+        - Import from a CSV file
+        - Export
+        - Something new
