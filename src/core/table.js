@@ -61,7 +61,9 @@ MM.table = (function () {
     }
 
     // opts: { format: 'auto'|'timecode'|'clock'|'seconds'|'frames'|'samples',
-    //         fps, sampleRate }
+    //         fps, sampleRate, colours, labels }
+    // A Color column (hex or Reaper's number) sets the nearest label,
+    // unless colours is false; a Label column (0 to 16) sets it outright.
     // Returns { markers, warnings, error }.
     function toMarkers(rows, opts) {
         opts = opts || {};
@@ -119,8 +121,11 @@ MM.table = (function () {
             m.eventCuePoint = truthy(cell(row, 'eventCuePoint'));
             m.protectedRegion = truthy(cell(row, 'protectedRegion'));
             var label = parseInt(cell(row, 'label'), 10);
+            var colour = MM.colour.parse(cell(row, 'color'));
             if (label >= 0 && label <= 16) {
                 m.label = label;
+            } else if (colour && opts.colours !== false) {
+                m.label = MM.colour.nearestLabel(colour, opts.labels);
             }
             var pName = cell(row, 'paramName');
             if (pName !== '') {

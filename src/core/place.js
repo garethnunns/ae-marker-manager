@@ -35,8 +35,9 @@ MM.place = (function () {
             m.time = m.time + shift;
             if (ctx.fps && ctx.quantise) {
                 var end = m.time + m.duration;
-                m.time = MM.time.quantise(m.time, ctx.fps);
-                m.duration = m.duration > 0 ? Math.max(0, MM.time.quantise(end, ctx.fps) - m.time) : 0;
+                // The frame each end falls in, as Reaper's ruler shows it.
+                m.time = MM.time.frameOf(m.time, ctx.fps);
+                m.duration = m.duration > 0 ? Math.max(0, MM.time.frameOf(end, ctx.fps) - m.time) : 0;
             }
             if (m.time < 0) {
                 before++;

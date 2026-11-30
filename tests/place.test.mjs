@@ -27,8 +27,11 @@ test('anything before the comp start is left out and counted', () => {
   assert.equal(r.skipped, 1);
 });
 
-test('quantises start and end', () => {
-  const r = place.apply([markers.create({ time: 1.03, duration: 1 })], 'start', { fps: 25, quantise: true });
+test('snaps start and end to the frame each falls in', () => {
+  const r = place.apply([markers.create({ time: 1.07, duration: 1 })], 'start', { fps: 25, quantise: true });
   assert.ok(Math.abs(r.markers[0].time - 1.04) < 1e-9);
   assert.ok(Math.abs(r.markers[0].duration - 1) < 1e-9);
+  // A hair short of a frame is on it.
+  const s = place.apply([markers.create({ time: 0.08 - 1e-9 })], 'start', { fps: 25, quantise: true });
+  assert.ok(Math.abs(s.markers[0].time - 0.08) < 1e-9);
 });

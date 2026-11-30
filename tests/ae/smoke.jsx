@@ -204,11 +204,54 @@
         MM.ae.importMarkers([MM.markers.create({ time: 4, comment: 'A2', sourceId: 'M1' })], importOpts);
         check('importing again replaces what was imported and keeps the rest', times(cm) === '4,30', times(cm));
 
+        // What an import would replace.
+        var counts = MM.ae.existingCounts(importOpts);
+        check('counts the markers already there', counts.total === 2 && counts.imported === 1 && counts.where === 'the comp',
+            counts.total + ' ' + counts.imported + ' ' + counts.where);
+
+        // A Reaper marker's colour becomes the nearest label, with the
+        // label colours After Effects has.
+        var labels = MM.io.labelColours();
+        check('reads the label colours', labels.length === 17 && labels[1].length === 3, labels.length);
+        var fromReaper = MM.reaper.toMarkers(MM.reaper.parseBody('MARKER\tRed\t1\t1\t33488896\n'), { labels: labels });
+        MM.ae.importMarkers(fromReaper, { target: 'comp', range: 'comp', existing: 'all' });
+        check('imports Reaper\'s colour as a label', MM.ae.readAll(cm)[0].label === 1, MM.ae.readAll(cm)[0].label);
+
+        // The list: every marker on the targets, those in range marked.
+        for (var d = 1; d <= comp.numLayers; d++) {
+            comp.layer(d).selected = false;
+        }
+        reset([mk(1), mk(2, { duration: 4, label: 2 }), mk(10)]);
+        comp.workAreaStart = 1.5;
+        comp.workAreaDuration = 4;
+        var listed = MM.ae.listMarkers({ target: 'auto', range: 'workarea', split: true, includeProtected: true });
+        check('lists the comp\'s markers with what moves',
+            !listed.error && listed.list.total === 3 && listed.list.rows[1].moves === 'start' && listed.list.rows[1].label === 2 &&
+            listed.list.rows[0].moves === '' && listed.list.rows[0].layer === 'Comp',
+            listed.error || listed.list.total);
+        a.selected = true;
+        listed = MM.ae.listMarkers({ target: 'auto', range: 'comp', split: false, includeProtected: true });
+        check('lists the selected layer\'s markers in Auto', !listed.error && listed.list.total === 0 && a.selected,
+            listed.error || listed.list.total);
+        a.selected = false;
+        listed = MM.ae.listMarkers({ target: 'layers', range: 'comp', split: false, includeProtected: true });
+        check('says when no layers are selected', /Select the layers/.test(listed.error || ''), listed.error);
+        MM.ae.goTo(10);
+        check('moves the playhead to a marker', near(comp.time, 10), comp.time);
+
         // The panel builds (as a floating window, closed again straight away).
         var built = false;
         try {
             var win = MM.ui.build(null);
             built = win instanceof Window && win.children.length > 0;
+            // Narrow, as docked in a thin column: rows go one above
+            // another and the tabs become a menu.
+            win.fitWidth(210);
+            var nav = win.children[2];
+            check('a narrow panel stacks its rows', win.children[0].orientation === 'column', win.children[0].orientation);
+            check('a narrow panel shows the tabs as a menu', !nav.children[0].visible && nav.children[1].visible);
+            win.fitWidth(500);
+            check('a wide one puts them back', win.children[0].orientation === 'row' && nav.children[0].visible);
             win.close();
         } catch (e2) {
             failures.push('the panel builds (' + e2.message + ' line ' + e2.line + ')');

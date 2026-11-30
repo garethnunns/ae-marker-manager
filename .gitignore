@@ -8,3 +8,8 @@ dist/
 
 # macOS
 .DS_Store
+
+# The project to try the panel on, made by tests/ae/make-project.jsx, and
+# the copies After Effects saves beside it.
+tests/ae/*.aep
+tests/ae/Auto-Save/

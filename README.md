@@ -9,7 +9,7 @@
 
 An After Effects panel for working with lots of markers at once: move, copy, cut, paste and delete comp and layer markers in bulk, keep sets of them in memory banks, trigger animation from them, and import them from a CSV file or straight from Reaper.
 
-<img src="docs/panel.png" alt="The Marker Manager panel docked in After Effects, on the Move tab" width="431">
+<img src="docs/screenshots/panel.png" alt="The Marker Manager panel on the Move tab, with the marker list highlighting the markers after the playhead" width="439">
 
 Free and open source, under the [MIT licence](LICENSE).
 
@@ -21,7 +21,7 @@ Free and open source, under the [MIT licence](LICENSE).
    - Windows: `C:\Program Files\Adobe\Adobe After Effects <version>\Support Files\Scripts\ScriptUI Panels\`
 3. Restart After Effects and open it from **Window > Marker Manager.jsx**. Dock it wherever suits.
 
-For importing from Reaper or exporting a CSV file, turn on **Settings > Scripting & Expressions > Allow Scripts to Write Files and Access Network**.
+For importing from Reaper or exporting a CSV file, turn on **Settings > Scripting & Expressions > Allow Scripts to Write Files and Access Network**; the panel says so while it's off.
 
 It can also be run once, without installing, from **File > Scripts > Run Script File…**, as a floating window.
 
@@ -35,6 +35,18 @@ Everything in the panel works on the markers chosen at the top:
 | Region | Markers starting in the **Work area**, the **Whole comp**, **Before playhead** or **After playhead**. |
 | Split markers | Markers with a duration move each end separately: only the ends in range move, so the work area can stretch or shorten them. |
 | Protected regions | Include protected region markers. Off leaves them where they are. |
+
+In a narrow panel, rows that don't fit go one above another and the tabs become a menu.
+
+## The marker list
+
+<img src="docs/screenshots/narrow.png" alt="The panel narrow, with the tabs as a menu and the list showing the selected layer's markers" width="230" align="right">
+
+Tick **List** to show every marker on the layers (or comp) in use, in time order, with its label colour: the ones the next action affects are highlighted. With **Split markers**, only the end that moves is highlighted. A blue line shows where the playhead is, and clicking a marker moves the playhead to it.
+
+It keeps up as you work: select a layer in Auto and its markers show; move the work area or the playhead and what's in range changes with it. On the Trigger tab it shows the markers the trigger plays from instead, highlighted if their name matches.
+
+<br clear="right">
 
 ## Move
 
@@ -55,9 +67,13 @@ Nothing is moved before the start of the comp: a move that would is refused whol
 
 Pasting onto a marker at the same time replaces it.
 
-## Animate
+## Trigger
 
 Select keyframed properties in the timeline and press **Add trigger**: each property's animation (first keyframe to last) then plays from every marker instead of when it was keyframed, holding its first keyframe before the first marker and its last after. One set of keyframes can then be repeated across a whole comp.
+
+For example, import a song's sections from Reaper, keyframe a flash once, and trigger it from the markers named Chorus: it plays at every chorus, and when the edit changes, importing again moves the markers and the flashes go with them. With **List** ticked, the markers it will play from are highlighted as you set it up.
+
+<img src="docs/screenshots/trigger.png" alt="The Trigger tab, set to play the selected keyframes from each comp marker named Chorus" width="440">
 
 | Setting | What it does |
 | --- | --- |
@@ -72,6 +88,8 @@ The settings are at the top of the expression, to change by hand later. **Remove
 
 ## Import
 
+**From** picks where the markers come from, **Reaper** or a **CSV file**, and shows that one's settings; the import button reads them and shows a preview.
+
 ### From a CSV file
 
 Reads Reaper's region/marker export (**View > Region/Marker Manager**, then right-click > **Export**) and simpler files: a header row naming the columns (Start, Time or In; Name or Comment; End; Length or Duration; Chapter; URL, and so on) or, without one, the time then the name.
@@ -84,9 +102,11 @@ Reads Reaper's region/marker export (**View > Region/Marker Manager**, then righ
 
 Reaper writes times as its ruler shows them: set it to timecode or minutes:seconds before exporting, as measures and beats can't be read without the tempo.
 
+A **Color** column (`#FF8000`, or Reaper's own number) gives each marker the nearest label colour, and a **Label** column (0 to 16) sets it outright.
+
 ### Straight from Reaper
 
-Turn on Reaper's web interface once (**Preferences > Control/OSC/Web > Add > Web browser interface**, and note its port), then **Pull from Reaper** reads its markers and regions (as markers with a duration) and imports them. Nothing needs installing in Reaper.
+Turn on Reaper's web interface once (**Preferences > Control/OSC/Web > Add > Web browser interface**, and note its port), then **Import from Reaper…** reads the markers and regions (as markers with a duration) of the project open in Reaper. Nothing needs installing in Reaper.
 
 | Setting | What it does |
 | --- | --- |
@@ -100,7 +120,12 @@ Turn on Reaper's web interface once (**Preferences > Control/OSC/Web > Add > Web
 | --- | --- |
 | Place | **At their timecode** (a marker at 01:00:10:00 lands at 01:00:10:00 in the comp, allowing for the comp's start timecode and Reaper's project start time), **From the comp's start**, **From the playhead**, or **First one at the playhead**. |
 | Existing | **Replace imported** (the default): replaces what was imported before, so importing again updates them. Or **Keep all**, or **Replace all** markers. |
-| Snap | Puts each marker on the nearest frame. |
+| Snap | Puts each marker on the frame it falls in, as Reaper shows it. |
+| Colours | Gives each marker the label colour nearest its colour in Reaper (or the file's Color column), going by the label colours set in Preferences. |
+
+Before anything changes, a preview shows the markers where they'll land, with their colours, and what happens to the markers already there. From Reaper, it can also update the comp's start timecode to match the Reaper project's, and when markers fall after the end of the comp, it can fit the comp's length to them. **Import** does it all as one undo step.
+
+<img src="docs/screenshots/import.png" alt="The preview of an import from Reaper, listing each marker's time, colour and name" width="488">
 
 Imported markers remember where they came from (a `sourceId` cue point parameter, such as Reaper's `M3` or `R2`), which is how importing again knows which to replace.
 
@@ -110,25 +135,8 @@ Imported markers remember where they came from (a `sourceId` cue point parameter
 
 ## Development
 
-The panel is one ExtendScript file built from `src/`:
+The panel is built from plain ES3 sources, with unit tests under Node and a smoke test that runs in After Effects. [CONTRIBUTING.md](CONTRIBUTING.md) has how it's built, tested and released.
 
-- `src/core/` is plain ES3 with no After Effects in it: times and timecode, CSV, marker operations, Reaper's protocol, the trigger expression. It runs the same under Node, where the unit tests run it.
-- `src/ae/` is what talks to After Effects: reading and writing markers, files and the network, and the panel.
+## About
 
-```sh
-npm install
-npm run verify     # build dist/Marker Manager.jsx, check it's ES3, run the unit tests
-npm run test:ae    # run tests/ae/smoke.jsx in the After Effects that's open (macOS)
-npm run install:ae # copy the build into the newest After Effects' ScriptUI Panels
-```
-
-`npm run test:ae` adds a comp to the open project, tests every action on it, and deletes it again. It needs After Effects open, and leaves the project marked as changed.
-
-### Releasing
-
-Bump the version in `package.json`, add `docs/release-notes/<version>.md`, commit, and push a `v<version>` tag: the release workflow builds the panel and publishes it.
-
-## Roadmap
-
-- Pull from Reaper live, as markers change, rather than on request.
-- Map Reaper's marker colours to label colours.
+Created by [Generative Noise](https://generativenoise.com). Click the logo beside the status line for the version and links.

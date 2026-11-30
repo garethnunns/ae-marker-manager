@@ -5,19 +5,27 @@ MM.io = (function () {
     // After Effects only lets scripts write files and use the network with
     // Settings > Scripting & Expressions > "Allow Scripts to Write Files and
     // Access Network" on.
-    function requireAccess() {
-        var allowed = true;
+    var ACCESS_NEEDED = 'Turn on "Allow Scripts to Write Files and Access Network" in After Effects\' ' +
+        'Settings > Scripting & Expressions, then try again.';
+
+    function hasAccess() {
         try {
-            allowed = app.preferences.getPrefAsLong('Main Pref Section', 'Pref_SCRIPTING_FILE_NETWORK_SECURITY') === 1;
-        } catch (e) {}
-        if (!allowed) {
-            throw new Error('Turn on "Allow Scripts to Write Files and Access Network" in After Effects\' ' +
-                'Settings > Scripting & Expressions, then try again.');
+            return app.preferences.getPrefAsLong('Main Pref Section', 'Pref_SCRIPTING_FILE_NETWORK_SECURITY') === 1;
+        } catch (e) {
+            return true;
+        }
+    }
+
+    function requireAccess() {
+        if (!hasAccess()) {
+            throw new Error(ACCESS_NEEDED);
         }
     }
 
     function readText(file) {
-        file.encoding = 'UTF-8';
+        if (file.encoding !== 'BINARY') {
+            file.encoding = 'UTF-8';
+        }
         if (!file.open('r')) {
             throw new Error('Couldn\'t open ' + file.displayName + '.');
         }
@@ -91,10 +99,61 @@ MM.io = (function () {
         return response.body;
     }
 
+    // After Effects' label colours, as set in its Preferences (read from its
+    // preferences file, which scripts can read without asking), or the
+    // defaults. Read again only when the file changes.
+    var labelCache = null;
+    function prefsFile() {
+        var v = /^(\d+\.\d+)/.exec(app.version);
+        if (!v) {
+            return null;
+        }
+        var name = 'Adobe After Effects ' + v[1] + ' Prefs-indep-general.txt';
+        var dir = $.os.indexOf('Windows') !== -1
+            ? Folder.userData.fsName + '/Adobe/After Effects/' + v[1]
+            : '~/Library/Preferences/Adobe/After Effects/' + v[1];
+        return new File(dir + '/' + name);
+    }
+    function labelColours() {
+        try {
+            var file = prefsFile();
+            if (file && file.exists) {
+                var stamp = String(file.modified);
+                if (!labelCache || labelCache.stamp !== stamp) {
+                    file.encoding = 'BINARY';
+                    labelCache = { stamp: stamp, labels: MM.colour.fromPrefs(readText(file)) };
+                }
+                if (labelCache.labels) {
+                    return labelCache.labels;
+                }
+            }
+        } catch (e) {}
+        return MM.colour.LABELS;
+    }
+
+    // Opens a web page in the browser.
+    // Opens a web page in the browser. Without the setting above After
+    // Effects won't run the command, so it says so, with the address.
+    function openUrl(url) {
+        try {
+            requireAccess();
+            if ($.os.indexOf('Windows') !== -1) {
+                system.callSystem('cmd /c start "" "' + url + '"');
+            } else {
+                system.callSystem('open "' + url + '"');
+            }
+        } catch (e) {
+            alert(e.message + '\n\n' + url, 'Marker Manager');
+        }
+    }
+
     return {
+        labelColours: labelColours,
+        openUrl: openUrl,
         readText: readText,
         chooseCsv: chooseCsv,
         saveCsv: saveCsv,
-        fetchReaper: fetchReaper
+        fetchReaper: fetchReaper,
+        hasAccess: hasAccess
     };
 })();

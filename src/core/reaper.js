@@ -93,7 +93,10 @@ MM.reaper = (function () {
         var displayed;
         try {
             if (format === 'timecode') {
+                // Shown to the frame the playhead is in, so the start comes
+                // out a part of a frame early: it's on a frame, so round.
                 displayed = MM.time.timecodeToSeconds(shown, fps);
+                return Math.round((displayed - transport.positionSeconds) * fps) / fps;
             } else if (format === 'clock' || format === 'seconds') {
                 displayed = MM.time.parse(shown, format);
             } else {
@@ -105,8 +108,20 @@ MM.reaper = (function () {
         return displayed - transport.positionSeconds;
     }
 
+    // The label nearest Reaper's colour, or 0 (None) when it has none or
+    // colours are off.
+    function labelFor(colour, opts) {
+        if (opts.colours === false) {
+            return 0;
+        }
+        var rgb = MM.colour.fromReaper(colour);
+        return rgb ? MM.colour.nearestLabel(rgb, opts.labels) : 0;
+    }
+
     // Marker data from what Reaper sent. Each keeps Reaper's id (M3, R2) as
-    // its sourceId, which importing again uses to replace it.
+    // its sourceId, which importing again uses to replace it, and takes the
+    // label nearest its colour. opts: { markers, regions, colours, labels }
+    // (labels: the label colours, see MM.colour.nearestLabel).
     function toMarkers(parsed, opts) {
         opts = opts || {};
         var out = [];
@@ -114,7 +129,12 @@ MM.reaper = (function () {
         if (opts.markers !== false) {
             for (i = 0; i < parsed.markers.length; i++) {
                 var mk = parsed.markers[i];
-                out.push(MM.markers.create({ time: mk.position, comment: mk.name, sourceId: 'M' + mk.id }));
+                out.push(MM.markers.create({
+                    time: mk.position,
+                    comment: mk.name,
+                    sourceId: 'M' + mk.id,
+                    label: labelFor(mk.color, opts)
+                }));
             }
         }
         if (opts.regions !== false) {
@@ -124,7 +144,8 @@ MM.reaper = (function () {
                     time: rg.start,
                     duration: Math.max(0, rg.end - rg.start),
                     comment: rg.name,
-                    sourceId: 'R' + rg.id
+                    sourceId: 'R' + rg.id,
+                    label: labelFor(rg.color, opts)
                 }));
             }
         }

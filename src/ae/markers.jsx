@@ -470,12 +470,27 @@ MM.ae = (function () {
 
     // existing: 'keep' (add alongside), 'imported' (replace what was
     // imported before, recognised by its source id), or 'all'.
+    // o.compStart and o.compDuration (seconds, optional) change the comp's
+    // start timecode and length first, in the same undo step.
     function importMarkers(markers, o) {
         var comp = requireComp();
         var list = targets(comp, o.target);
         var replaced = 0;
         var removed = 0;
+        // After Effects' own limits, checked before anything changes.
+        if (o.compDuration !== undefined && o.compDuration > 10800) {
+            throw new Error('That would make the comp longer than 3 hours, the most After Effects allows.');
+        }
+        if (o.compStart !== undefined && (o.compStart < -10800 || o.compStart >= 86400)) {
+            throw new Error('After Effects can\'t start a comp at that timecode.');
+        }
         undoable('Import', function () {
+            if (o.compStart !== undefined) {
+                comp.displayStartTime = o.compStart;
+            }
+            if (o.compDuration !== undefined && o.compDuration > comp.duration) {
+                comp.duration = o.compDuration;
+            }
             for (var i = 0; i < list.length; i++) {
                 var prop = list[i].prop;
                 if (o.existing === 'all' || o.existing === 'imported') {
@@ -493,7 +508,9 @@ MM.ae = (function () {
             }
         });
         return 'Imported ' + plural(markers.length, 'marker') + ' to ' + describeTargets(list) +
-            (removed > 0 ? ', replacing ' + removed : '') + replacedNote(replaced) + '.';
+            (removed > 0 ? ', replacing ' + removed : '') + replacedNote(replaced) +
+            (o.compStart !== undefined ? ', starting it at ' + timeToCurrentFormat(comp.displayStartTime, comp.frameRate) : '') +
+            (o.compDuration !== undefined ? ', making it longer to fit' : '') + '.';
     }
 
     function exportMarkers(o) {
@@ -501,12 +518,122 @@ MM.ae = (function () {
         return c.clip.markers;
     }
 
+    // ---- The marker list -------------------------------------------------
+
+    // Whose markers the list shows: the targets, or with o.trigger
+    // ({ source, layer, filter }, on the Trigger tab) the markers a trigger
+    // would play from: the comp's, another layer's, or the selected layers'
+    // own.
+    function listTargets(comp, o) {
+        var t = o.trigger;
+        if (!t) {
+            return targets(comp, o.target);
+        }
+        if (t.source === 'comp') {
+            return targets(comp, 'comp');
+        }
+        if (t.source === 'other') {
+            var name = MM.util.trim(t.layer || '');
+            if (!name) {
+                throw new Error('Name the layer whose markers to use.');
+            }
+            var layer = null;
+            try {
+                layer = comp.layer(name);
+            } catch (e) {}
+            if (!layer) {
+                throw new Error('No layer called ' + name + '.');
+            }
+            return [{ name: layer.name, prop: layer.property('ADBE Marker') }];
+        }
+        if (comp.selectedLayers.length === 0) {
+            throw new Error('Select the layers to trigger.');
+        }
+        return targets(comp, 'layers');
+    }
+
+    // Every marker on the targets, for the list: { comp, list (MM.list),
+    // sources } or { error } (no comp, or no layers selected). Changes
+    // nothing.
+    function listMarkers(o) {
+        var comp = activeComp();
+        if (!comp) {
+            return { error: 'No composition open.' };
+        }
+        var list;
+        try {
+            list = listTargets(comp, o);
+        } catch (e) {
+            return { error: e.message, comp: comp };
+        }
+        var sources = [];
+        for (var i = 0; i < list.length; i++) {
+            sources.push({ name: list[i].name === 'comp' && list.length === 1 ? 'Comp' : list[i].name, markers: readAll(list[i].prop) });
+        }
+        return { comp: comp, list: MM.list.build(sources, rangeFor(comp, o.range), o) };
+    }
+
+    // A cheap summary of what the list shows, to tell when it needs reading
+    // again: the comp, its times, the targets and their markers' times (and
+    // the playhead, when the range depends on it). Names and labels aren't
+    // in it: reading them is the slow part.
+    function listFingerprint(o) {
+        var comp = activeComp();
+        if (!comp) {
+            return 'none';
+        }
+        var playhead = o.range === 'before' || o.range === 'after' ? comp.time : '';
+        var f = [comp.id, playhead, comp.workAreaStart, comp.workAreaDuration, comp.displayStartTime, comp.frameRate];
+        var list;
+        try {
+            list = listTargets(comp, o);
+        } catch (e) {
+            return f.join('|') + '|no layers';
+        }
+        for (var i = 0; i < list.length; i++) {
+            var prop = list[i].prop;
+            f.push(list[i].name, prop.numKeys);
+            for (var k = 1; k <= prop.numKeys; k++) {
+                f.push(prop.keyTime(k));
+            }
+        }
+        return f.join('|');
+    }
+
+    // What's on the targets already, for the import preview: { where,
+    // total, imported } (imported: those with a source id).
+    function existingCounts(o) {
+        var comp = requireComp();
+        var list = targets(comp, o.target);
+        var total = 0;
+        var imported = 0;
+        for (var i = 0; i < list.length; i++) {
+            var markers = readAll(list[i].prop);
+            total += markers.length;
+            for (var j = 0; j < markers.length; j++) {
+                if (markers[j].sourceId) {
+                    imported++;
+                }
+            }
+        }
+        return { where: describeTargets(list), total: total, imported: imported };
+    }
+
+    // Moves the playhead (not an undo step, as in After Effects).
+    function goTo(time) {
+        var comp = activeComp();
+        if (comp) {
+            comp.time = time;
+        }
+    }
+
     function compInfo() {
         var comp = activeComp();
         if (!comp) {
             return null;
         }
-        return { fps: comp.frameRate, displayStart: comp.displayStartTime, playhead: comp.time, name: comp.name };
+        return { fps: comp.frameRate, displayStart: comp.displayStartTime, playhead: comp.time, name: comp.name,
+            duration: comp.duration };
     }
 
     return {
@@ -526,6 +653,10 @@ MM.ae = (function () {
         removeTrigger: removeTrigger,
         importMarkers: importMarkers,
         exportMarkers: exportMarkers,
+        listMarkers: listMarkers,
+        listFingerprint: listFingerprint,
+        existingCounts: existingCounts,
+        goTo: goTo,
         // For the tests run inside After Effects.
         readAll: readAll,
         writeAll: writeAll

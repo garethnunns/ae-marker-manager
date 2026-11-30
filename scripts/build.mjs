@@ -20,7 +20,7 @@ const script = `// Marker Manager ${pkg.version}
 // MIT License - see LICENSE in the repository.
 
 (function (thisObj) {
-var MM = { VERSION: '${pkg.version}' };
+var MM = { VERSION: '${pkg.version}', HOMEPAGE: '${pkg.homepage}', YEAR: ${new Date().getFullYear()} };
 
 ${parts.join('\n')}
 if ($.global.MARKER_MANAGER_NO_UI) {

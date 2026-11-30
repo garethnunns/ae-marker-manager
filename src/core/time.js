@@ -204,7 +204,15 @@ MM.time = (function () {
         return Math.round(seconds * fps) / fps;
     }
 
+    // The start of the frame the time falls in, as an editor's timeline
+    // shows it (a hair short of a frame counts as on it).
+    function frameOf(seconds, fps) {
+        requireRate(fps);
+        return Math.floor(seconds * fps + 1e-6) / fps;
+    }
+
     return {
+        frameOf: frameOf,
         isDropFrameRate: isDropFrameRate,
         framesToTimecode: framesToTimecode,
         timecodeToFrames: timecodeToFrames,

@@ -74,3 +74,8 @@ test('writes rows Reaper-style and reads them back', () => {
     ['R1', 'B', '00:00:02:00', '00:00:04:00', '00:00:02:00'],
   ]);
 });
+
+test('a colour column sets the nearest label, a label column outright', () => {
+  const r = read('Start,Name,Color,Label\n1,a,#FF0000,\n2,b,#FF0000,5\n3,c,,\n', { format: 'seconds' });
+  assert.deepEqual(r.markers.map((x) => x.label), [1, 5, 0]);
+});

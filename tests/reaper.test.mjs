@@ -45,10 +45,19 @@ test('works out the project start time from the transport', () => {
   close(reaper.startOffset({ positionSeconds: 2, positionString: '1:02.000' }, 25), 60);
   assert.equal(reaper.startOffset({ positionSeconds: 2, positionString: '2.1.00' }, 25), null);
   assert.equal(reaper.startOffset(null, 25), null);
+  // The playhead part way through a frame: 08:43:12:11 shown at 192.455 s.
+  close(reaper.startOffset({ positionSeconds: 192.455034, positionString: '08:43:12:11' }, 25), 31200);
 });
 
 test('markers and regions become markers, with Reaper ids', () => {
   const list = reaper.toMarkers(reaper.parseBody(BODY));
   assert.deepEqual(list.map((x) => [x.sourceId, x.time, x.duration]), [['M1', 1.5, 0], ['R1', 5, 10], ['M2', 20, 0]]);
   assert.equal(reaper.toMarkers(reaper.parseBody(BODY), { regions: false }).length, 2);
+});
+
+test("takes the label nearest each marker's colour", () => {
+  const parsed = reaper.parseBody('MARKER\tRed\t1\t1\t33488896\nMARKER\tPlain\t2\t2\t0\nREGION\tBlue\t1\t3\t4\t16777471\n');
+  const m = reaper.toMarkers(parsed);
+  assert.deepEqual(m.map((x) => [x.comment, x.label]), [['Red', 1], ['Plain', 0], ['Blue', 8]]);
+  assert.deepEqual(reaper.toMarkers(parsed, { colours: false }).map((x) => x.label), [0, 0, 0]);
 });
