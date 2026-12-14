@@ -16,6 +16,6 @@
     "screenshots": "node scripts/screenshots.mjs"
   },
   "devDependencies": {
-    "acorn": "^8.14.0"
+    "acorn": "^8.19.2"
   }
 }
